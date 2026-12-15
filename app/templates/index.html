@@ -84,14 +84,15 @@
 </section>
 <section id="backtest" class="hidden">
   <div class="card"><h2>Out-of-sample backtest, 2015-2025</h2>
-  <p class="note">Each row is a bank that failed during the test period. The rank comes from a model that was trained only on earlier years, so it shows what BankSentinel would have said at the time. "Top 2%" means the bank was among the riskiest 2% of all US banks that quarter.</p>
+  <p class="note">Each row is a bank that failed during the test period. The rank comes from a model that was trained only on earlier years, so it shows what BankSentinel would have said at the time. "Top 2%" means the bank was among the riskiest 2% of all US banks that quarter. These ranks come from version 2 (66 features), which was tested after the original lock; the locked version 1 flagged 32 of the same 39 banks.</p>
   <table><thead><tr><th>Bank</th><th>State</th><th>Failed</th><th class="num">Best rank before failure</th><th class="num">Warning lead time</th></tr></thead><tbody id="cases"></tbody></table></div>
 </section>
 <section id="about" class="hidden">
   <div class="card"><h2>How it works</h2>
   <div class="kpis" id="kpis"></div>
   <p>BankSentinel reads each bank's quarterly call report (capital, problem loans, earnings, funding, securities losses, loan mix and growth) from the FDIC BankFind Suite API and scores it with a model trained on 2000-2025 data, including about 580 bank failures. Scores assume call-report data become usable one quarter after the report date.</p>
-  <p><b>Risk bands</b> were fixed before testing: Critical is the riskiest 0.5% of banks, High the next 1.5%, Watch the next 3%, and Low everything else.</p>
+  <p><b>Version 2</b> adds eight call-report measures, each for a stated reason: restructured loans, unpledged securities, long-term assets, dividends, loans to executives, unused credit lines, and one-year changes in borrowings and uninsured deposits. They were checked on 2011-2014 first; the test figures above were computed after the original model was locked.</p>
+  <p><b>Risk bands</b> were set from the validation years, before testing: Critical is the riskiest 0.5% of banks, High the next 1.5%, Watch the next 3%, and Low everything else.</p>
   <p><b>Use case.</b> Wealth managers and broker-dealers sweep client cash into deposit accounts at partner banks. Deposit insurance covers $250,000 per depositor per bank, and a failure can delay access and expose uninsured balances. BankSentinel helps decide which partner banks to watch, cap or replace.</p>
   <p class="note">Educational project for FINA 4390 (Northeastern University). Model scores are statistical estimates from public data, not ratings, not investment advice and not a statement that any bank will fail. The FDIC is the authoritative source for bank data.</p></div>
 </section>

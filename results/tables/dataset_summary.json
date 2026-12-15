@@ -57,6 +57,7 @@
     }
   },
   "feature_count": 58,
+  "feature_count_version2": 66,
   "missing_rate_by_feature_pct": {
     "equity_to_assets": 0.0,
     "tangible_equity_ratio": 0.25,
@@ -115,7 +116,15 @@
     "state_median_noncurrent": 0.0,
     "state_median_roa": 0.0,
     "state_failures_past_year": 0.0,
-    "national_failures_past_year": 0.0
+    "national_failures_past_year": 0.0,
+    "restructured_loans_to_loans": 1.96,
+    "unpledged_securities_to_assets": 5.75,
+    "long_term_assets_to_assets": 6.0,
+    "dividends_to_equity": 0.25,
+    "insider_loans_to_equity": 0.25,
+    "unused_commitments_to_assets": 0.0,
+    "other_borrowings_change_yoy": 4.96,
+    "uninsured_change_yoy": 5.87
   },
   "retrieved_utc": "2026-12-14T22:39:04.190Z"
 }

@@ -33,10 +33,20 @@ LABELS = {
     "state_median_roa": "Typical ROA of banks in the same state",
     "state_failures_past_year": "Bank failures in the same state, past year",
     "national_failures_past_year": "US bank failures, past year",
+    # version 2
+    "restructured_loans_to_loans": "Restructured (softened) loans / loans",
+    "unpledged_securities_to_assets": "Unpledged securities / assets",
+    "long_term_assets_to_assets": "Assets maturing in 5+ years / assets",
+    "dividends_to_equity": "Dividends paid / equity (annualized)",
+    "insider_loans_to_equity": "Loans to executives / equity",
+    "unused_commitments_to_assets": "Unused credit lines / assets",
+    "other_borrowings_change_yoy": "Change in borrowings share, past year",
+    "uninsured_change_yoy": "Change in uninsured deposit share, past year",
 }
 UNITS = {k: "%" for k in LABELS}
 UNITS.update({"log_assets": "", "bank_age_years": "yrs", "subchapter_s": "", "community_bank": "", "mutual": "",
               "charter_national": "", "charter_state_member": "", "charter_state_nonmember": "", "charter_savings": "",
               "state_failures_past_year": "", "national_failures_past_year": "",
               "asset_growth_yoy": "%", "brokered_change_yoy": "pp", "noncurrent_change_yoy": "pp",
-              "equity_ratio_change_yoy": "pp", "roa_change_yoy": "pp"})
+              "equity_ratio_change_yoy": "pp", "roa_change_yoy": "pp",
+              "other_borrowings_change_yoy": "pp", "uninsured_change_yoy": "pp"})

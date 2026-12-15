@@ -1,5 +1,6 @@
 {
   "model": "XGBoost",
+  "version": 2,
   "params": {
     "max_depth": 5,
     "n_estimators": 300
@@ -62,7 +63,15 @@
     "state_median_noncurrent",
     "state_median_roa",
     "state_failures_past_year",
-    "national_failures_past_year"
+    "national_failures_past_year",
+    "restructured_loans_to_loans",
+    "unpledged_securities_to_assets",
+    "long_term_assets_to_assets",
+    "dividends_to_equity",
+    "insider_loans_to_equity",
+    "unused_commitments_to_assets",
+    "other_borrowings_change_yoy",
+    "uninsured_change_yoy"
   ],
   "labels": {
     "equity_to_assets": "Equity / assets",
@@ -123,23 +132,39 @@
     "state_median_noncurrent": "Typical problem-loan ratio of banks in the same state",
     "state_median_roa": "Typical ROA of banks in the same state",
     "state_failures_past_year": "Bank failures in the same state, past year",
-    "national_failures_past_year": "US bank failures, past year"
+    "national_failures_past_year": "US bank failures, past year",
+    "restructured_loans_to_loans": "Restructured (softened) loans / loans",
+    "unpledged_securities_to_assets": "Unpledged securities / assets",
+    "long_term_assets_to_assets": "Assets maturing in 5+ years / assets",
+    "dividends_to_equity": "Dividends paid / equity (annualized)",
+    "insider_loans_to_equity": "Loans to executives / equity",
+    "unused_commitments_to_assets": "Unused credit lines / assets",
+    "other_borrowings_change_yoy": "Change in borrowings share, past year",
+    "uninsured_change_yoy": "Change in uninsured deposit share, past year"
   },
   "band_cutoffs": {
-    "critical": 0.3222321644425393,
-    "high": 0.023148792982101426,
-    "watch": 0.0018858789117075503
+    "critical": 0.3210904002189672,
+    "high": 0.023467066884040794,
+    "watch": 0.002083979081362486
   },
   "trained_on_quarters": "2000Q1-2025Q2",
   "training_rows": 726671,
   "training_failures": 2294,
   "latest_quarter_in_bundle": "2026Q3",
   "test_metrics_2015_2025": {
+    "ROC_AUC": 0.9372427192539412,
+    "PR_AUC": 0.27050714541107257,
+    "recall_top2pct": 0.7669172932330827,
+    "banks_caught_top2pct": 0.8461538461538461,
+    "median_lead_days_top2pct": 302.0
+  },
+  "test_failing_banks": 39,
+  "test_note": "Version 2 was tested after the original lock; version 1 is the official locked test.",
+  "v1_locked_test_metrics_2015_2025": {
     "ROC_AUC": 0.9445999585583486,
     "PR_AUC": 0.2276270612788627,
     "recall_top2pct": 0.7443609022556391,
     "banks_caught_top2pct": 0.8205128205128205,
     "median_lead_days_top2pct": 301.5
-  },
-  "test_failing_banks": 39
+  }
 }

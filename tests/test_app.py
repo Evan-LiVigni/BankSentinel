@@ -8,6 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "data" / "raw" / "fdic_raw_fix" / "api_fixtures"
+FIX2 = ROOT / "tests" / "fixtures"  # financials responses including the 6 version-2 fields
 sys.path.insert(0, str(ROOT / "app"))
 
 if not FIX.exists():  # fresh clone: unpack the saved API responses from the fix archive
@@ -40,8 +41,8 @@ class FakeSession:
         f = params.get("filters", "")
         if url.endswith("/financials"):
             cert = f.split(":")[1]
-            name = {"11063": "financials_11063.json", "7593": "financials_7593.json"}.get(cert)
-            return FakeResponse(json.loads((FIX / name).read_text()) if name else {"data": []})
+            name = {"11063": "financials_11063_v2.json", "7593": "financials_7593_v2.json"}.get(cert)
+            return FakeResponse(json.loads((FIX2 / name).read_text()) if name else {"data": []})
         if url.endswith("/institutions") and f.startswith("CERT:"):
             return FakeResponse(json.loads((FIX / "institution_11063.json").read_text()))
         return FakeResponse(json.loads((FIX / "search_citizens.json").read_text()))
@@ -87,3 +88,19 @@ def test_model_endpoint(app_module):
 def test_index_page(app_module):
     r = app_module.app.test_client().get("/")
     assert r.status_code == 200 and b"BankSentinel" in r.data
+
+
+def test_live_score_matches_research_panel(app_module):
+    """The app's live path (API rows -> features.py -> model) gives the same score as the research panel row."""
+    import joblib
+    import pandas as pd
+    panel_path = ROOT / "data" / "processed" / "banksentinel_panel.parquet"
+    if not panel_path.exists():
+        pytest.skip("panel not built (run python src/build_panel.py)")
+    app_module.client.s = FakeSession()
+    d = app_module.app.test_client().get("/api/bank/11063").get_json()
+    art = joblib.load(ROOT / "app" / "artifacts" / "model.joblib")
+    p = pd.read_parquet(panel_path)
+    row = p[(p["CERT"] == 11063) & (p["q"] == d["report_quarter"])]
+    expected = art["model"].predict_proba(art["prep"].transform(row))[:, 1][0]
+    assert abs(d["probability"] - expected) < 1e-6, (d["probability"], expected)

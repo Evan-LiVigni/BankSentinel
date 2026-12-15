@@ -14,7 +14,9 @@ RAW_FIELDS = ["CERT", "REPDTE", "STALP", "BKCLASS", "SPECGRP", "CB", "SUBCHAPS",
               "LNRENRES", "LNREMULT", "LNRERES", "LNAG", "LNCI", "LNCON", "NETINC", "EQV", "RBC1AAJ",
               "RBCRWAJ", "IDT1RWAJR", "NCLNLSR", "NPERFV", "NTLNLSR", "ELNATRY", "LNATRESR",
               "LNRESNCR", "ROA", "ROAQ", "ROAPTX", "NIMY", "EEFFR", "LNLSDEPR", "IDLNCORR",
-              "INTEXPY", "NONIXAY"]
+              "INTEXPY", "NONIXAY",
+              # version 2 fields (pulled separately, see config.NEWFIELDS_ARCHIVE)
+              "RSLNLTOT", "SCPLEDGE", "ASSTLT", "EQCDIV", "LNEXAMT", "UC"]
 NUMERIC = [c for c in RAW_FIELDS if c not in ("CERT", "REPDTE", "STALP", "BKCLASS", "REGAGNT", "ESTYMD")]
 
 
@@ -47,6 +49,10 @@ def prepare_raw(df):
 
 def bank_level_features(df):
     """Ratios from one quarter plus year-over-year changes (needs the q-4 row)."""
+    df = df.copy()
+    for c in RAW_FIELDS:  # a field missing from an API response becomes NaN instead of an error
+        if c not in df:
+            df[c] = np.nan
     f = pd.DataFrame(index=df.index)
     f["equity_to_assets"] = df["EQV"].fillna(_div(df["EQ"], df["ASSET"]))
     f["tangible_equity_ratio"] = _div(df["EQ"] - df["INTAN"].fillna(0), df["ASSET"] - df["INTAN"].fillna(0))
@@ -112,9 +118,10 @@ def bank_level_features(df):
 
     # year-over-year changes: join the same bank's row from q-4
     key = df[["CERT", "q"]].copy()
-    lag = df[["CERT", "q", "ASSET", "LNLSGR", "DEP", "BRO", "NCLNLSR", "EQV", "ROA"]].copy()
+    lagc = ["ASSET", "LNLSGR", "DEP", "BRO", "NCLNLSR", "EQV", "ROA", "OTHBRF", "DEPUNINS"]
+    lag = df[["CERT", "q"] + lagc].copy()
     lag["q"] = lag["q"] + 4
-    lag = lag.rename(columns={c: c + "_l4" for c in ["ASSET", "LNLSGR", "DEP", "BRO", "NCLNLSR", "EQV", "ROA"]})
+    lag = lag.rename(columns={c: c + "_l4" for c in lagc})
     m = key.merge(lag, on=["CERT", "q"], how="left")
     m.index = df.index
     f["asset_growth_yoy"] = _div(df["ASSET"], m["ASSET_l4"]) - 100
@@ -124,6 +131,16 @@ def bank_level_features(df):
     f["noncurrent_change_yoy"] = df["NCLNLSR"] - m["NCLNLSR_l4"]
     f["equity_ratio_change_yoy"] = df["EQV"] - m["EQV_l4"]
     f["roa_change_yoy"] = df["ROA"] - m["ROA_l4"]
+
+    # version 2 features (see config.EXTRA_V2 for the reason behind each)
+    f["restructured_loans_to_loans"] = _div(df["RSLNLTOT"], df["LNLSGR"])
+    f["unpledged_securities_to_assets"] = _div((df["SC"] - df["SCPLEDGE"]).clip(lower=0), df["ASSET"])
+    f["long_term_assets_to_assets"] = _div(df["ASSTLT"], df["ASSET"])
+    f["dividends_to_equity"] = _div(df["EQCDIV"] * 4 / df["q"].dt.quarter, df["EQ"])  # EQCDIV is year to date
+    f["insider_loans_to_equity"] = _div(df["LNEXAMT"], df["EQ"])
+    f["unused_commitments_to_assets"] = _div(df["UC"], df["ASSET"])
+    f["other_borrowings_change_yoy"] = _div(df["OTHBRF"], df["ASSET"]) - _div(m["OTHBRF_l4"], m["ASSET_l4"])
+    f["uninsured_change_yoy"] = _div(df["DEPUNINS"], df["DEP"]) - _div(m["DEPUNINS_l4"], m["DEP_l4"])
     return f
 
 

@@ -10,7 +10,7 @@ import tarfile
 import numpy as np
 import pandas as pd
 
-from config import (FDIC_FIX, FDIC_RAW, FEATURES, RAW_FIX_ARCHIVE, FIRST_Q, HORIZON_Q, INTERIM, LAST_LABELED_Q, LIVE_Q,
+from config import (FDIC_FIX, FDIC_RAW, FEATURES, FEATURES_V2, NEWFIELDS_ARCHIVE, RAW_FIX_ARCHIVE, FIRST_Q, HORIZON_Q, INTERIM, LAST_LABELED_Q, LIVE_Q,
                     PROCESSED, PUB_LAG_Q, RAW, RAW_ARCHIVE, TAB, TRAIN_END_Y, VAL_YEARS)
 from features import RAW_FIELDS, add_environment, bank_level_features, environment_table, prepare_raw
 
@@ -59,10 +59,23 @@ def read_strict(path):
     return pd.DataFrame(rows[1:], columns=rows[0])
 
 
+def add_v2_fields(raw):
+    """Join the 6 version-2 call-report fields (separate pull, same CERT/REPDTE keys)."""
+    new = pd.read_csv(NEWFIELDS_ARCHIVE, dtype=str).drop(columns=["DEPLSNB"], errors="ignore")
+    raw = raw.drop(columns=[c for c in new.columns if c not in ("CERT", "REPDTE") and c in raw.columns])
+    out = raw.merge(new, on=["CERT", "REPDTE"], how="left", validate="one_to_one")
+    assert len(out) == len(raw)
+    return out
+
+
 def load_financials():
     cache = INTERIM / "financials_raw.parquet"
     if cache.exists():
-        return pd.read_parquet(cache)
+        raw = pd.read_parquet(cache)
+        if "RSLNLTOT" not in raw.columns:
+            raw = add_v2_fields(raw)
+            raw.to_parquet(cache, index=False)
+        return raw
     frames = []
     for f in sorted((FDIC_RAW / "financials").glob("financials_*.csv")):
         fix = FDIC_FIX / "financials" / f.name
@@ -70,7 +83,7 @@ def load_financials():
         # pages lack a newline at the seam, so the clean JSON re-pull is used instead
         d = read_strict(fix if fix.exists() else f)
         frames.append(d[[c for c in RAW_FIELDS if c in d.columns]])
-    raw = pd.concat(frames, ignore_index=True)
+    raw = add_v2_fields(pd.concat(frames, ignore_index=True))
     raw.to_parquet(cache, index=False)
     return raw
 
@@ -171,7 +184,8 @@ def summarize(panel, fails, manifest):
         "failures_by_year": {int(k): int(v) for k, v in fy[fy.index >= 2000].items()},
         "partitions": json.loads(by_part.to_json(orient="index")),
         "feature_count": len(FEATURES),
-        "missing_rate_by_feature_pct": {c: round(100 * float(lab[c].isna().mean()), 2) for c in FEATURES},
+        "feature_count_version2": len(FEATURES_V2),
+        "missing_rate_by_feature_pct": {c: round(100 * float(lab[c].isna().mean()), 2) for c in FEATURES_V2},
         "retrieved_utc": manifest["retrieved_utc"],
     }
     (TAB / "dataset_summary.json").write_text(json.dumps(info, indent=2))

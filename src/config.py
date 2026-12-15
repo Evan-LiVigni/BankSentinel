@@ -21,6 +21,7 @@ SOURCE = "FDIC BankFind Suite API (https://api.fdic.gov/banks/)"
 RAW_ARCHIVE = "fdic_raw_20261214.tar.gz"          # main pull (CSV pages)
 RAW_FIX_ARCHIVE = "fdic_raw_fix_20261214.tar.gz"  # clean re-pull: institutions + 5 quarters with >10,000 banks + API fixtures
 FDIC_FIX = RAW / "fdic_raw_fix"
+NEWFIELDS_ARCHIVE = RAW / "fdic_newfields_20261215.csv.gz"  # 6 extra call-report fields for version 2
 
 # ------------------------------------------------------------------ timing
 # A call report for quarter-end q is filed about 30 days later and published by
@@ -71,6 +72,19 @@ ENVIRONMENT = ["state_median_noncurrent", "state_median_roa", "state_failures_pa
                "national_failures_past_year"]
 
 FEATURES = CAPITAL + ASSET_QUALITY + EARNINGS + LIQUIDITY + RATE_RISK + CONCENTRATION + GROWTH + PROFILE + ENVIRONMENT
+
+# Version 2 (added after the original lock; each has a stated reason, see README):
+EXTRA_V2 = [
+    "restructured_loans_to_loans",     # softened loans are not counted as late: hidden problem loans
+    "unpledged_securities_to_assets",  # pledged bonds cannot be sold in a run: the real cash cushion
+    "long_term_assets_to_assets",      # assets locked up 5+ years: rate risk before losses show
+    "dividends_to_equity",             # capital paid out can no longer absorb losses
+    "insider_loans_to_equity",         # lending to the bank's own executives: insider abuse risk
+    "unused_commitments_to_assets",    # customers draw credit lines in bad times, draining cash
+    "other_borrowings_change_yoy",     # banks losing deposits replace them with borrowed money
+    "uninsured_change_yoy",            # large uninsured depositors leave first
+]
+FEATURES_V2 = FEATURES + EXTRA_V2
 FEATURE_GROUPS = {"Capital": CAPITAL, "Asset quality": ASSET_QUALITY, "Earnings": EARNINGS,
                   "Liquidity & funding": LIQUIDITY, "Interest-rate risk": RATE_RISK,
                   "Loan concentration": CONCENTRATION, "Growth": GROWTH, "Bank profile": PROFILE,

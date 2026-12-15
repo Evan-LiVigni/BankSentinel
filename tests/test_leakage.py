@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from config import FEATURES, LAST_LABELED_Q, TEST_YEARS, VAL_YEARS  # noqa: E402
+from config import EXTRA_V2, FEATURES, LAST_LABELED_Q, TEST_YEARS, VAL_YEARS  # noqa: E402
 from features import bank_level_features, prepare_raw  # noqa: E402
 from modeling import Prep, score_rows, train_rows  # noqa: E402
 
@@ -84,3 +84,32 @@ def test_preprocessing_fit_on_training_only(panel):
     tr = train_rows(panel, 2015)
     p = Prep(FEATURES, linear=True).fit(tr)
     assert np.allclose(p.lo.values, tr[FEATURES].quantile(0.01).values, equal_nan=True)
+
+
+def test_v2_features_recomputed_for_random_rows(panel):
+    """The 8 version-2 features, recomputed bank by bank, match the panel (no cross-bank or future rows)."""
+    raw = prepare_raw(pd.read_parquet(RAWP))
+    sample = panel[panel["q"] >= "2001Q1"].sample(20, random_state=2)
+    for _, r in sample.iterrows():
+        sub = raw[raw["CERT"] == r["CERT"]]
+        f = bank_level_features(sub)
+        row = f[sub["q"].astype(str).values == r["q"]].iloc[0]
+        for c in EXTRA_V2:
+            a, b = row[c], r[c]
+            assert (pd.isna(a) and pd.isna(b)) or np.isclose(a, b), (c, a, b)
+
+
+def test_v2_changes_use_only_past(panel):
+    raw = prepare_raw(pd.read_parquet(RAWP))
+    b = raw[raw["CERT"] == 628].set_index("q")
+    row = panel[(panel["CERT"] == 628) & (panel["q"] == "2020Q4")].iloc[0]
+    now, then = b.loc[pd.Period("2020Q4")], b.loc[pd.Period("2019Q4")]
+    assert np.isclose(row["other_borrowings_change_yoy"], 100 * (now["OTHBRF"] / now["ASSET"] - then["OTHBRF"] / then["ASSET"]))
+    assert np.isclose(row["uninsured_change_yoy"], 100 * (now["DEPUNINS"] / now["DEP"] - then["DEPUNINS"] / then["DEP"]))
+
+
+def test_dividends_annualized_from_year_to_date(panel):
+    raw = prepare_raw(pd.read_parquet(RAWP))
+    b = raw[raw["CERT"] == 628].set_index("q").loc[pd.Period("2020Q2")]
+    row = panel[(panel["CERT"] == 628) & (panel["q"] == "2020Q2")].iloc[0]
+    assert np.isclose(row["dividends_to_equity"], 100 * b["EQCDIV"] * 2 / b["EQ"])

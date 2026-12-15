@@ -17,6 +17,7 @@ BankSentinel scores every FDIC-insured bank each quarter for the chance that it 
 * **Honest comparison:** a 3-ratio "CAMEL-lite" model (leverage, problem loans, ROA) caught 30 of 39. XGBoost's edge in test PR-AUC (+0.020) is **not statistically significant** (95% CI -0.090 to +0.121). The machine-learning gain is real in validation and in the 2008-2010 crisis check, but small on the calm 2015-2025 period.
 * **What it misses:** 7 banks. Three were runs on uninsured deposits in 2023 (Silicon Valley Bank, Signature, First Republic) that quarterly data could not see coming. Three were fraud cases where the reported numbers were themselves false.
 * **Product:** a Flask web app that pulls a bank's latest call report live from the FDIC API, scores it, explains the drivers in plain English and shows the out-of-sample backtest.
+* **After the lock (section 14):** SMOTE made the model worse. A version 2 with 8 extra call-report features, each added for a stated reason, did slightly better on validation (not significant) and flagged 33 of 39 on the test, scored after the lock. The app now uses version 2; version 1 stays the official result.
 
 **Verdict: viable and approvable.** The data are public and complete, the API integration is live, and the out-of-sample results are strong in absolute terms. The report is upfront that a simple examiner model is a close second.
 
@@ -196,13 +197,13 @@ These measure what the model uses, not what causes failure.
 
 ## 9. The application and API integration
 
-* **Third-party API:** FDIC BankFind Suite (`https://api.fdic.gov/banks/`, free, no key). The app calls `/institutions` to search by name and `/financials` for the bank's last six call reports, then runs the same feature code used in research (`src/features.py`). Replaying the real API response for two banks gave the same scores as the research panel to five decimal places.
+* **Third-party API:** FDIC BankFind Suite (`https://api.fdic.gov/banks/`, free, no key). The app calls `/institutions` to search by name and `/financials` for the bank's last six call reports, then runs the same feature code used in research (`src/features.py`). An automated test replays a real API response and confirms the app's score matches the research panel row for the same bank and quarter. The app uses version 2 (section 14).
 * **Screens:**
   * **Look up a bank:** probability, risk band, peer percentile, the six factors moving the score, six-quarter trends and key ratios vs the typical bank.
   * **Backtest:** every 2015-2025 failure with its out-of-sample rank and warning lead.
   * **How it works:** method and test metrics.
 * **Offline mode:** if the API is unreachable, the app uses the bundled 2026Q3 snapshot and labels results "Offline snapshot".
-* **Latest quarter (2026Q3):** of 4,254 banks scored, 3 are Critical, 4 High, 53 Watch and 4,194 Low. The report deliberately does not list names; the app shows any single bank on request.
+* **Latest quarter (2026Q3), version 2:** of 4,254 banks scored, 3 are Critical, 5 High, 42 Watch and 4,204 Low (version 1: 3, 4, 53 and 4,194). The report deliberately does not list names; the app shows any single bank on request.
 * **Run:** `pip install -r requirements.txt`, then `python app/app.py`, then open http://127.0.0.1:5000.
 
 ---
@@ -247,8 +248,39 @@ These measure what the model uses, not what causes failure.
 ```
 pip install -r requirements.txt
 python run_pipeline.py        # reuses cached steps; never overwrites the lock
-python -m pytest -q tests     # 28 tests
+python -m pytest -q tests     # 32 tests
 ```
+
+## 14. After the lock: SMOTE and version 2
+
+Both checks below came after the original model and test were locked. Variants were judged on validation (2011-2014), as in section 7; the 2015-2025 test was scored afterwards as a sensitivity check. 95% intervals are bank-level bootstraps (500 draws) of the PR-AUC difference on the same rows.
+
+**SMOTE did not help.** SMOTE was applied only to each training window, never to validation or test rows. Because SMOTE cannot handle blank values, a control model on the same filled-in inputs without SMOTE was also run.
+
+| XGBoost (locked settings) | Validation PR-AUC | Test PR-AUC | Failed banks flagged (test) |
+|---|---|---|---|
+| No resampling (locked) | 0.454 | 0.228 | 32 of 39 |
+| Filled-in inputs, no SMOTE (control) | 0.465 | 0.222 | 31 of 39 |
+| SMOTE to 10% failures | 0.366 | 0.164 | 29 of 39 |
+| SMOTE to 50/50 | 0.347 | 0.146 | 30 of 39 |
+| Failures weighted up instead | 0.425 | 0.152 | 31 of 39 |
+
+SMOTE builds synthetic failures by blending real ones, which blurs the line between failing and healthy banks and pushes every probability up (Brier score rose from 0.003 to 0.006-0.010 on validation). The class imbalance was already handled through ranking metrics and banding; the model trained on 459 failing banks, and 39 is only the test count.
+
+**Version 2 adds eight call-report features, each with a stated reason** (README, "Version 2"): restructured loans, unpledged securities, assets maturing in 5+ years, dividends, loans to executives, unused credit lines, and one-year changes in the borrowings share and the uninsured deposit share. Features without a clear, non-overlapping reason were left out, as was listing-service deposits (blank before 2011).
+
+| XGBoost, same settings | Validation PR-AUC | Test PR-AUC | ROC-AUC (test) | Failed banks flagged (test) | 2008-2010 PR-AUC |
+|---|---|---|---|---|---|
+| Version 1, 58 features (locked) | 0.454 | 0.228 | 0.945 | 32 of 39 | 0.342 |
+| Version 2, 66 features | 0.468 | 0.271 | 0.937 | 33 of 39 | 0.330 |
+
+* Validation gain +0.014 (CI -0.018 to +0.045): not significant. Test gain +0.043 (CI +0.002 to +0.087), measured after the lock. In the 2008-2010 check version 2 is slightly worse (-0.013).
+* Version 2 newly flagged Enloe State Bank (one of the fraud cases) and Pulaski Savings; Heartland Tri-State dropped just outside the top 2%. SVB, Signature and First Republic are still missed.
+* Unpledged securities ranked 4th of 66 by tree-SHAP; unused credit lines and restructured loans ranked 13th and 16th; the two one-year change features added little.
+* Restructured-loan reporting changed with an accounting rule in 2023 (fewer banks report any), so that feature is less comparable from 2023 on.
+* Version 2 risk bands use the same rule on its own validation scores. On the test, Critical covered 0.021% of bank-quarters with a 51% one-year failure rate.
+
+The app uses version 2 because it was at least as good on validation and better on the test, but version 1 remains the official locked out-of-sample result.
 
 ## Sources
 

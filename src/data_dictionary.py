@@ -1,7 +1,7 @@
 """Write data/processed/data_dictionary.md describing every panel column."""
 import pandas as pd
 
-from config import FEATURE_GROUPS, PROCESSED
+from config import EXTRA_V2, FEATURE_GROUPS, PROCESSED
 from labels import LABELS
 
 FORMULA = {
@@ -34,6 +34,16 @@ FORMULA = {
     "state_failures_past_year": "FDIC failures in the state with FAILDATE in (p-12m, p]",
     "national_failures_past_year": "FDIC failures nationwide with FAILDATE in (p-12m, p]",
 }
+FORMULA.update({
+    "restructured_loans_to_loans": "100 * RSLNLTOT / LNLSGR",
+    "unpledged_securities_to_assets": "100 * max(SC - SCPLEDGE, 0) / ASSET",
+    "long_term_assets_to_assets": "100 * ASSTLT / ASSET",
+    "dividends_to_equity": "100 * EQCDIV * 4 / (quarter number) / EQ (EQCDIV is year to date)",
+    "insider_loans_to_equity": "100 * LNEXAMT / EQ",
+    "unused_commitments_to_assets": "100 * UC / ASSET",
+    "other_borrowings_change_yoy": "100 * (OTHBRF / ASSET) at q minus the same at q-4 (percentage points)",
+    "uninsured_change_yoy": "100 * (DEPUNINS / DEP) at q minus the same at q-4 (percentage points)",
+})
 META = [("CERT", "FDIC certificate number (bank ID)"), ("REPDTE", "call report date (quarter end)"),
         ("q", "report quarter"), ("STALP", "state"), ("BKCLASS", "charter class"), ("ASSET", "total assets, $000"),
         ("NAME", "institution name (FDIC institutions file)"), ("CITY", "city"),
@@ -53,7 +63,7 @@ def main():
              "Source: FDIC BankFind Suite API (financials, failures, institutions). Amounts in $ thousands; ratios in percent.", "",
              "## Identifiers, timing and target", "", "| Column | Meaning |", "|---|---|"]
     lines += [f"| `{c}` | {m} |" for c, m in META]
-    for group, cols in FEATURE_GROUPS.items():
+    for group, cols in {**FEATURE_GROUPS, "Version 2 additions (each with a stated reason, see README)": EXTRA_V2}.items():
         lines += ["", f"## Features: {group}", "", "| Column | Plain name | Formula (FDIC field names) | Missing % (labeled rows) |", "|---|---|---|---|"]
         for c in cols:
             lines.append(f"| `{c}` | {LABELS[c]} | {FORMULA[c]} | {100 * lab[c].isna().mean():.1f} |")

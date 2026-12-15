@@ -125,4 +125,17 @@ One row = one FDIC-insured institution (CERT) at one call-report quarter, 2000Q1
 | `state_failures_past_year` | Bank failures in the same state, past year | FDIC failures in the state with FAILDATE in (p-12m, p] | 0.0 |
 | `national_failures_past_year` | US bank failures, past year | FDIC failures nationwide with FAILDATE in (p-12m, p] | 0.0 |
 
+## Features: Version 2 additions (each with a stated reason, see README)
+
+| Column | Plain name | Formula (FDIC field names) | Missing % (labeled rows) |
+|---|---|---|---|
+| `restructured_loans_to_loans` | Restructured (softened) loans / loans | 100 * RSLNLTOT / LNLSGR | 2.0 |
+| `unpledged_securities_to_assets` | Unpledged securities / assets | 100 * max(SC - SCPLEDGE, 0) / ASSET | 5.7 |
+| `long_term_assets_to_assets` | Assets maturing in 5+ years / assets | 100 * ASSTLT / ASSET | 6.0 |
+| `dividends_to_equity` | Dividends paid / equity (annualized) | 100 * EQCDIV * 4 / (quarter number) / EQ (EQCDIV is year to date) | 0.3 |
+| `insider_loans_to_equity` | Loans to executives / equity | 100 * LNEXAMT / EQ | 0.3 |
+| `unused_commitments_to_assets` | Unused credit lines / assets | 100 * UC / ASSET | 0.0 |
+| `other_borrowings_change_yoy` | Change in borrowings share, past year | 100 * (OTHBRF / ASSET) at q minus the same at q-4 (percentage points) | 5.0 |
+| `uninsured_change_yoy` | Change in uninsured deposit share, past year | 100 * (DEPUNINS / DEP) at q minus the same at q-4 (percentage points) | 5.9 |
+
 Computed but not used as a model input: `total_rbc_ratio` (RBCRWAJ), because about 40% of banks stop reporting it from 2020 (community bank leverage ratio filers).
