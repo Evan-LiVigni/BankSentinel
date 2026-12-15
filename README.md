@@ -49,6 +49,8 @@ python -m pytest -q tests         # 32 tests: 26 leakage and timing, 6 app
 | `src/evaluate.py` | Locked test 2015-2025, confidence intervals, case studies, figures |
 | `src/version2.py` | Version 2 (66 features): walk-forward predictions, comparison with version 1, risk bands, `models/version2_config.json` |
 | `src/final_model.py` | Production model (version 2) and app artifacts |
+| `src/results_table.py` | Shared results table: `record()` adds an experiment, compared with version 2 on validation |
+| `src/evan_experiments.py`, `src/calibration.py` | Run-risk index, rate-rise exposure and probability calibration (summary in `results/experiments/evan/SUMMARY.md`) |
 | `src/feature_experiment.py`, `src/smote_experiment.py` | The checks behind version 2 and the SMOTE test (results in `results/experiments/`) |
 | `app/` | Flask app (`app.py`), FDIC API client, scoring, web page |
 | `results/` | Tables, figures, predictions, `models/locked_config.json` |
@@ -79,6 +81,17 @@ Left out: listing-service deposits (blank for every bank before 2011, so nothing
 | Version 2, 66 features | 0.468 | 0.271 | 33 of 39 | 0.330 |
 
 The validation gain (+0.014) is not statistically significant (95% CI -0.018 to +0.045). The test gain (+0.043, CI +0.002 to +0.087) was measured after the lock, so it is a sensitivity check, not a clean out-of-sample result. In the 2008-2010 check version 2 is slightly worse. Restructured-loan reporting changed with an accounting rule in 2023, so that feature is less comparable for 2023 onward.
+
+## Shared results table (team)
+
+Every model experiment goes in `results/experiments/RESULTS.md`, judged on the validation years only and compared with version 2 on the same rows. Add a row from your own script:
+
+```python
+from results_table import record   # run from src/
+record("Issa", "xgb_wide_grid", "Wider XGBoost grid", val_preds)   # val_preds: CERT, q, fail_12m, days_to_failure, pred
+```
+
+Test years are not scored until the team picks version 3.
 
 ## Checks that did not help
 
