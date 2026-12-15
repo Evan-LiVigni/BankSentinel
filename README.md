@@ -24,6 +24,8 @@ python app/app.py                 # open http://127.0.0.1:5000
 
 The app works without the raw data: the trained model and a snapshot of the latest quarter live in `app/artifacts/`. If the FDIC API cannot be reached, it falls back to that snapshot and labels the result "Offline snapshot".
 
+The app tests run straight after cloning (`python -m pytest -q tests/test_app.py`). The leakage tests need the modeling panel, so run `python src/build_panel.py` once first (it rejoins the raw archive and builds the panel).
+
 To rebuild everything from the raw FDIC pull:
 
 ```

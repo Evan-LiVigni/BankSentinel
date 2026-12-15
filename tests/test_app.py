@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "data" / "raw" / "fdic_raw_fix" / "api_fixtures"
 sys.path.insert(0, str(ROOT / "app"))
 
+if not FIX.exists():  # fresh clone: unpack the saved API responses from the fix archive
+    import tarfile
+    with tarfile.open(ROOT / "data" / "raw" / "fdic_raw_fix_20261214.tar.gz", "r:gz") as t:
+        t.extractall(ROOT / "data" / "raw", members=[m for m in t.getmembers() if "/api_fixtures/" in m.name],
+                     filter="data")
+
 
 class FakeResponse:
     def __init__(self, payload):
