@@ -14,3 +14,8 @@ Every row uses the same walk-forward rule and the same validation rows. "vs v2" 
 | Evan | `v2_plus_rate_risk` | v2 + long-term assets x 1-yr rise in 5-yr Treasury yield | 0.989 | 0.467 | 0.874 | 0.973 | -0.001 (-0.031 to +0.031) | no clear difference |
 | Evan | `v2_plus_both` | v2 + both of the above | 0.991 | 0.450 | 0.886 | 0.979 | -0.019 (-0.036 to -0.001) | worse than v2 |
 | Evan | `v2_plus_benford` | v2 + two Benford digit scores (loan quality, broad), 8-quarter window | 0.990 | 0.465 | 0.868 | 0.979 | -0.003 (-0.022 to +0.018) | no clear difference |
+| Evan | `v2_plus_unpaid_interest` | v2 + interest earned but not collected vs peers (FDIC 2017 fraud signal) | 0.990 | 0.457 | 0.874 | 0.966 | -0.011 (-0.041 to +0.021) | no clear difference |
+| Evan | `v2_plus_unpaid_interest_adjusted` | v2 + uncollected interest vs banks with a similar loan mix | 0.991 | 0.460 | 0.872 | 0.966 | -0.008 (-0.040 to +0.025) | no clear difference |
+| Evan | `v2_plus_abnormal_provision` | v2 + abnormal loan-loss provision (vs similar banks that quarter) | 0.988 | 0.463 | 0.872 | 0.973 | -0.006 (-0.036 to +0.027) | no clear difference |
+| Evan | `v2_plus_bad_loans_vs_expected` | v2 + noncurrent loans vs what similar banks report ('too clean') | 0.989 | 0.468 | 0.881 | 0.973 | -0.000 (-0.033 to +0.031) | no clear difference |
+| Evan | `v2_plus_all_three_fraud_signals` | v2 + all three fraud signals | 0.988 | 0.442 | 0.874 | 0.973 | -0.026 (-0.062 to +0.007) | no clear difference |

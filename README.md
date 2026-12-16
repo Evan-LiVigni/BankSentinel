@@ -50,6 +50,7 @@ python -m pytest -q tests         # 32 tests: 26 leakage and timing, 6 app
 | `src/version2.py` | Version 2 (66 features): walk-forward predictions, comparison with version 1, risk bands, `models/version2_config.json` |
 | `src/final_model.py` | Production model (version 2) and app artifacts |
 | `src/results_table.py` | Shared results table: `record()` adds an experiment, compared with version 2 on validation |
+| `src/fraud_signals.py` | Fraud and hidden-loss signals from FDIC and accounting research: uncollected interest, abnormal provisions, too-clean bad loans (summary in `results/experiments/fraud_signals/SUMMARY.md`) |
 | `src/benford.py` | Benford's law digit tests on call-report numbers as a fraud signal (summary in `results/experiments/benford/SUMMARY.md`) |
 | `src/evan_experiments.py`, `src/calibration.py` | Run-risk index, rate-rise exposure and probability calibration (summary in `results/experiments/evan/SUMMARY.md`) |
 | `src/feature_experiment.py`, `src/smote_experiment.py` | The checks behind version 2 and the SMOTE test (results in `results/experiments/`) |
