@@ -13,3 +13,4 @@ Every row uses the same walk-forward rule and the same validation rows. "vs v2" 
 | Evan | `v2_plus_run_risk` | v2 + run-risk index (uninsured share x securities losses / equity) | 0.989 | 0.459 | 0.883 | 0.979 | -0.009 (-0.037 to +0.022) | no clear difference |
 | Evan | `v2_plus_rate_risk` | v2 + long-term assets x 1-yr rise in 5-yr Treasury yield | 0.989 | 0.467 | 0.874 | 0.973 | -0.001 (-0.031 to +0.031) | no clear difference |
 | Evan | `v2_plus_both` | v2 + both of the above | 0.991 | 0.450 | 0.886 | 0.979 | -0.019 (-0.036 to -0.001) | worse than v2 |
+| Evan | `v2_plus_benford` | v2 + two Benford digit scores (loan quality, broad), 8-quarter window | 0.990 | 0.465 | 0.868 | 0.979 | -0.003 (-0.022 to +0.018) | no clear difference |
