@@ -13,3 +13,9 @@ Every row uses the same walk-forward rule and the same validation rows. "vs v2" 
 | Evan | `v2_plus_run_risk` | v2 + run-risk index (uninsured share x securities losses / equity) | 0.989 | 0.459 | 0.883 | 0.979 | -0.009 (-0.037 to +0.022) | no clear difference |
 | Evan | `v2_plus_rate_risk` | v2 + long-term assets x 1-yr rise in 5-yr Treasury yield | 0.989 | 0.467 | 0.874 | 0.973 | -0.001 (-0.031 to +0.031) | no clear difference |
 | Evan | `v2_plus_both` | v2 + both of the above | 0.991 | 0.450 | 0.886 | 0.979 | -0.019 (-0.036 to -0.001) | worse than v2 |
+| Sebastian | `drop_bottom_10` | v2 minus the 10 least-used features (chosen each year from training rows only) | 0.989 | 0.450 | 0.874 | 0.973 | -0.018 (-0.050 to +0.021) | no clear difference |
+| Sebastian | `drop_bottom_20` | v2 minus the 20 least-used features (chosen each year from training rows only) | 0.988 | 0.455 | 0.877 | 0.966 | -0.013 (-0.046 to +0.020) | no clear difference |
+| Sebastian | `drop_bottom_33` | v2 minus the 33 least-used features, half (chosen each year from training rows only) | 0.987 | 0.423 | 0.870 | 0.973 | -0.045 (-0.074 to -0.012) | worse than v2 |
+| Sebastian | `recency_hl_10y` | v2 with recent years weighted more, half-life 10 years | 0.991 | 0.461 | 0.877 | 0.973 | -0.007 (-0.036 to +0.023) | no clear difference |
+| Sebastian | `recency_hl_3y` | v2 with recent years weighted more, half-life 3 years | 0.990 | 0.464 | 0.854 | 0.979 | -0.004 (-0.042 to +0.028) | no clear difference |
+| Sebastian | `recency_hl_5y` | v2 with recent years weighted more, half-life 5 years | 0.990 | 0.462 | 0.865 | 0.973 | -0.006 (-0.037 to +0.027) | no clear difference |
