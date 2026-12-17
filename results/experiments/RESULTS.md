@@ -19,3 +19,6 @@ Every row uses the same walk-forward rule and the same validation rows. "vs v2" 
 | Sebastian | `recency_hl_10y` | v2 with recent years weighted more, half-life 10 years | 0.991 | 0.461 | 0.877 | 0.973 | -0.007 (-0.036 to +0.023) | no clear difference |
 | Sebastian | `recency_hl_3y` | v2 with recent years weighted more, half-life 3 years | 0.990 | 0.464 | 0.854 | 0.979 | -0.004 (-0.042 to +0.028) | no clear difference |
 | Sebastian | `recency_hl_5y` | v2 with recent years weighted more, half-life 5 years | 0.990 | 0.462 | 0.865 | 0.973 | -0.006 (-0.037 to +0.027) | no clear difference |
+| Sebastian | `v2_plus_state_unemployment` | v2 + 1-yr change in state unemployment rate (FRED, as known at prediction date) | 0.990 | 0.479 | 0.874 | 0.966 | +0.011 (-0.026 to +0.044) | no clear difference |
+| Sebastian | `v2_plus_state_house_prices` | v2 + 1-yr % change in state house prices (FHFA via FRED, as known at prediction date) | 0.990 | 0.446 | 0.868 | 0.973 | -0.022 (-0.054 to +0.014) | no clear difference |
+| Sebastian | `v2_plus_state_macro` | v2 + both state unemployment and house-price changes | 0.991 | 0.470 | 0.886 | 0.979 | +0.002 (-0.015 to +0.023) | no clear difference |
