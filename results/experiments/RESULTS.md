@@ -28,3 +28,7 @@ Every row uses the same walk-forward rule and the same validation rows. "vs v2" 
 | Sebastian | `v2_plus_state_unemployment` | v2 + 1-yr change in state unemployment rate (FRED, as known at prediction date) | 0.990 | 0.479 | 0.874 | 0.966 | +0.011 (-0.026 to +0.044) | no clear difference |
 | Sebastian | `v2_plus_state_house_prices` | v2 + 1-yr % change in state house prices (FHFA via FRED, as known at prediction date) | 0.990 | 0.446 | 0.868 | 0.973 | -0.022 (-0.054 to +0.014) | no clear difference |
 | Sebastian | `v2_plus_state_macro` | v2 + both state unemployment and house-price changes | 0.991 | 0.470 | 0.886 | 0.979 | +0.002 (-0.015 to +0.023) | no clear difference |
+| Team | `tuned_xgb_d6_n600` | Best of 15 XGBoost settings: depth 6, 600 trees | 0.991 | 0.478 | 0.881 | 0.979 | +0.010 (-0.012 to +0.030) | no clear difference |
+| Team | `tuned_rf_d12_n300` | Best of 3 Random Forest settings: depth 12, 300 trees | 0.986 | 0.407 | 0.848 | 0.959 | -0.061 (-0.112 to -0.003) | worse than v2 |
+| Team | `xgb_direction_rules` | XGBoost with direction rules (more capital/profit never raises risk) | 0.990 | 0.439 | 0.881 | 0.966 | -0.029 (-0.055 to -0.005) | worse than v2 |
+| Team | `blend_xgb_logistic` | Average of XGBoost and logistic regression probabilities | 0.989 | 0.485 | 0.883 | 0.973 | +0.017 (-0.006 to +0.040) | no clear difference |

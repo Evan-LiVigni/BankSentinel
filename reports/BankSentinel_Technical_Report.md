@@ -282,6 +282,26 @@ SMOTE builds synthetic failures by blending real ones, which blurs the line betw
 
 The app uses version 2 because it was at least as good on validation and better on the test, but version 1 remains the official locked out-of-sample result.
 
+## 15. Before submission: team experiments, tuning and decision checks
+
+**Rule.** Every experiment after version 2 was judged on validation (2011-2014) against version 2's predictions on the same rows, with a bank-level bootstrap interval (500 draws). A change would become version 3 only if the interval for its PR-AUC gain was above zero. The test years were not used for any of these decisions.
+
+**Result: no change cleared the rule, so version 3 = version 2.** The full list is in `results/experiments/RESULTS.md`. The closest were an average of XGBoost and logistic regression (+0.017, interval -0.006 to +0.040), state unemployment as published at the time (+0.011, -0.026 to +0.044) and XGBoost with depth 6 and 600 trees (+0.010, -0.012 to +0.030). SMOTE, forcing monotone directions on XGBoost, and dropping a third of the features were clearly worse. With about 40 variants tried, the best one is expected to beat the reference by a little through chance alone, and gains this small are within that range.
+
+**Tuning made visible** (`src/tuning.py`). XGBoost depth 3, 4, 5, 6, 8 by 150, 300, 600 trees scores 0.405-0.478 on validation; the locked depth 5 / 300 trees scores 0.468 and every setting with depth >= 4 and >= 300 trees is within about 0.01 of it, so the choice is not fragile. Random forest at depth 8 (150 and 300 trees) and depth 12 (300 trees) peaked at 0.407, clearly worse (interval -0.112 to -0.003). Forcing XGBoost to treat more capital or profit as lower risk (monotone constraints) cost 0.029, and an equal-weight blend of XGBoost and logistic regression gained 0.017 (-0.006 to +0.040).
+
+**Watchlist size.** On validation a top-2% list (about 142 banks a quarter) holds 98% of failing banks, against 89% at 1% and 99% at 3% (212 banks). The 2% cut-off was fixed before the test.
+
+**Label window.** A strict 12-month label counts a bank that fails in month 13 as a false positive. Of flagged banks that did not fail within 12 months, 57% failed within 24 months, merged away, or reported Tier 1 leverage below 4% within two years (validation), against 8% of unflagged banks; on the test years, 17% vs. 7%. The label understates how useful the flags are to a sweep program, and the 12-month window is kept because it matches a quarterly review cycle.
+
+**Count vs. dollars.** On the locked test the model flagged 82% of failed banks but 2% of failed-bank assets, because Silicon Valley Bank, Signature and First Republic (97% of failed assets) failed from deposit runs with healthy-looking call reports. Excluding them, 97% of failed assets were flagged. The run-risk index (uninsured share x securities losses / equity) ranked SVB in the top 1.4% on its September 2022 report but lowered validation PR-AUC when added as a feature, since 2011-2014 had no runs; it is recommended as a separate rule.
+
+**From AUC to a decision (course note on thresholds and business costs).** ROC-AUC and PR-AUC are now used only to screen models. The deployable rule is a probability cut-off chosen on validation by total cost, with stated assumptions per $1M of uninsured client cash: a miss (failure never flagged in the prior year) loses 25% ($250,000; 10% and 50% also run) and a false alarm (a quarter with cash moved from a bank that survives) costs $2,500. For XGBoost the cheapest validation cut-off is 12.8%; near the default 50% the cost is three times higher. On the locked test at that cut-off: about 3 flags a quarter, 36% precision, 19 of 39 failed banks caught (median 8 months ahead), total cost 47% below no watchlist (bank-level bootstrap 95% interval 32-62%). Logistic regression (51%) and random forest (50%) saved slightly more than XGBoost at their own cut-offs despite lower ROC-AUC, a gap of one or two banks inside the intervals; the Texas ratio saved 40%. A fixed top-2% list, which caught 32 of 39, would have cost 29% more than no list on the test at base-case costs because 98% of its flags were false alarms in the quieter years: the cut-off has to be revisited as prevalence changes, which a probability cut-off does automatically. Tables: `results/tables/business_cost_*.csv`.
+
+**Data issues documented** (`results/tables/data_missing_by_feature.csv`): savings institutions filed the Thrift Financial Report until 2012, leaving five inputs blank for them; year-on-year changes are blank for 2000 and each bank's first year; CBLR banks report risk-based capital as 0.
+
+**Team work merged for submission.** Sebastian's state-level data (ALFRED vintages, so only values published by each prediction date) and feature-pruning checks; Jack's React dashboard (`dashboard/`, served by Flask at `/dashboard/`), with an `/api/performance` endpoint reading the saved result tables. All 32 tests pass with both merged, and the dashboard builds with the pinned packages.
+
 ## Sources
 
 * FDIC BankFind Suite API documentation: https://api.fdic.gov/banks/docs/

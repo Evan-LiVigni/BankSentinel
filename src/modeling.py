@@ -54,14 +54,14 @@ class Prep:
 def make_model(name, p, pos_rate=None):
     if name in ("Logistic", "Benchmark_CAMEL_lite"):
         return LogisticRegression(C=p.get("C", 1.0), max_iter=4000)
-    if name == "RandomForest":
-        return RandomForestClassifier(n_estimators=300, max_features="sqrt", max_samples=0.3,
-                                      class_weight="balanced_subsample", n_jobs=N_JOBS,
-                                      random_state=SEED, **p)
+    if name == "RandomForest":  # p may override any default (the tuning grid changes depth and trees)
+        kw = dict(n_estimators=300, max_features="sqrt", max_samples=0.3, class_weight="balanced_subsample",
+                  n_jobs=N_JOBS, random_state=SEED)
+        return RandomForestClassifier(**{**kw, **p})
     if name == "XGBoost":
-        return XGBClassifier(learning_rate=0.05, subsample=0.8, colsample_bytree=0.8, min_child_weight=5,
-                             reg_lambda=1.0, tree_method="hist", n_jobs=N_JOBS, random_state=SEED,
-                             eval_metric="logloss", verbosity=0, **p)
+        kw = dict(learning_rate=0.05, subsample=0.8, colsample_bytree=0.8, min_child_weight=5, reg_lambda=1.0,
+                  tree_method="hist", n_jobs=N_JOBS, random_state=SEED, eval_metric="logloss", verbosity=0)
+        return XGBClassifier(**{**kw, **p})
     raise ValueError(name)
 
 

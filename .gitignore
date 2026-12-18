@@ -10,3 +10,4 @@ results/models/primary_*.joblib
 results/experiments/*/cache/
 dashboard/node_modules/
 dashboard/dist/
+data/processed/banksentinel_panel.parquet
