@@ -10,7 +10,8 @@ import json
 import os
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request
+import pandas as pd
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from fdic_client import FDICClient
 from scoring import Scorer
@@ -20,12 +21,45 @@ app = Flask(__name__)
 scorer = Scorer()
 client = FDICClient()
 ART = Path(os.environ.get("BANKSENTINEL_ART", HERE / "artifacts"))
+TABLES = HERE.parent / "results" / "tables"
+DASH = HERE.parent / "dashboard" / "dist"
 CASES = json.loads((ART / "backtest_cases.json").read_text()) if (ART / "backtest_cases.json").exists() else []
 
 
 @app.get("/")
 def index():
     return render_template("index.html")
+
+
+@app.get("/dashboard/")
+@app.get("/dashboard/<path:path>")
+def dashboard(path="index.html"):
+    """Serve the built React dashboard (cd dashboard && npm run build)."""
+    if not DASH.exists():
+        return "Dashboard not built. Run: cd dashboard && npm install && npm run build", 404
+    return send_from_directory(DASH, path if (DASH / path).is_file() else "index.html")
+
+
+def _table(name):
+    f = TABLES / name
+    if not f.exists():
+        return []
+    return json.loads(pd.read_csv(f).to_json(orient="records"))
+
+
+@app.get("/api/performance")
+def performance():
+    """Research results for the dashboard: out-of-sample metrics, overfitting check, risk bands, importance."""
+    return jsonify({
+        "splits": _table("metrics_all_splits.csv"),
+        "by_year": _table("metrics_by_year.csv"),
+        "test": _table("test_metrics.csv"),
+        "v2_vs_v1": _table("v2_vs_v1_metrics.csv"),
+        "risk_bands": _table("v2_test_risk_bands.csv") or _table("test_risk_bands.csv"),
+        "importance_groups": _table("feature_importance_by_group.csv"),
+        "importance": _table("feature_importance_test.csv")[:15],
+        "latest_bands": _table("latest_quarter_band_summary.csv"),
+    })
 
 
 @app.get("/api/health")
@@ -65,4 +99,4 @@ def bank(cert):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)), debug=False)
