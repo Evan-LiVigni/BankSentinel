@@ -11,3 +11,4 @@ results/experiments/*/cache/
 dashboard/node_modules/
 dashboard/dist/
 data/processed/banksentinel_panel.parquet
+.venv/

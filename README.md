@@ -31,7 +31,7 @@ cd dashboard && npm ci && npm run build && cd ..
 python app/app.py                 # open http://127.0.0.1:5000/dashboard/
 ```
 
-On a Mac, port 5000 is often taken by AirPlay Receiver: `PORT=5001 python app/app.py`. See `dashboard/README.md` for the views and the API endpoints they use.
+On Windows, double-click `start_demo.bat`: it sets up a private Python environment on the first run, starts the app and opens the dashboard (the built `dashboard/dist` is needed; build it once as above). On a Mac, port 5000 is often taken by AirPlay Receiver: `PORT=5001 python app/app.py`. See `dashboard/README.md` for the views and the API endpoints they use.
 
 The app works without the raw data: the trained model and a snapshot of the latest quarter live in `app/artifacts/`. If the FDIC API cannot be reached, it falls back to that snapshot and labels the result "Offline snapshot".
 
