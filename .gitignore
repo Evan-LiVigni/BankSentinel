@@ -8,3 +8,5 @@ results/models/primary_*.joblib
 *.log
 .env
 results/experiments/*/cache/
+dashboard/node_modules/
+dashboard/dist/
