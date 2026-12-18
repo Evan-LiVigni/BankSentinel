@@ -50,6 +50,8 @@ def main():
                                                  ["ROC_AUC", "PR_AUC", "recall_top2pct", "banks_caught_top2pct",
                                                   "median_lead_days_top2pct"]}}
     joblib.dump({"model": model, "prep": prep, "meta": meta}, APP_ART / "model.joblib")
+    from export_portable_model import export   # same model in a format any OS / Python version can load
+    export({"model": model, "prep": prep, "meta": meta}, APP_ART)
     (APP_ART / "model_meta.json").write_text(json.dumps(meta, indent=2))
     np.save(APP_ART / "live_score_distribution.npy", np.sort(live["pred"].to_numpy()))
 

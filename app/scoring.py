@@ -22,8 +22,16 @@ TABLE = ["leverage_ratio", "tangible_equity_ratio", "noncurrent_loans_ratio", "t
 
 class Scorer:
     def __init__(self):
-        bundle = joblib.load(ART / "model.joblib")
-        self.model, self.prep, self.meta = bundle["model"], bundle["prep"], bundle["meta"]
+        portable = ART / "model_xgb.json"
+        if portable.exists():   # XGBoost's own format loads on any OS / Python (see src/export_portable_model.py)
+            from xgboost import XGBClassifier
+            parts = joblib.load(ART / "model_parts.joblib")
+            model = XGBClassifier()
+            model.load_model(portable)
+            self.model, self.prep, self.meta = model, parts["prep"], parts["meta"]
+        else:
+            bundle = joblib.load(ART / "model.joblib")
+            self.model, self.prep, self.meta = bundle["model"], bundle["prep"], bundle["meta"]
         self.features, self.labels, self.cuts = self.meta["features"], self.meta["labels"], self.meta["band_cutoffs"]
         self.dist = np.load(ART / "live_score_distribution.npy")
         self.env = pd.read_csv(ART / "environment_recent.csv")
